@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Mensagens — @boracomclei</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --accent: #1A3A2A;
+    --accent-light: #2D5C40;
+    --text: #1A1A1A;
+    --text-muted: #6B6B6B;
+    --border: #E0DAD0;
+    --tag-bg: #E8F0EB;
+    --tag-text: #1A3A2A;
+    --success: #2D5C40;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 48px 24px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 48px;
+  }
+
+  .handle {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .divider {
+    width: 40px;
+    height: 2px;
+    background: var(--accent);
+    margin: 24px 0;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: all .2s ease;
+  }
+
+  .tab:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-bottom: 24px;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+    width: 100%;
+  }
+
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  input::placeholder {
+    color: #BBBBBB;
+  }
+
+  .preview-card {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .preview-header {
+    background: var(--accent);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .preview-header-text {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .preview-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+  }
+
+  .preview-body {
+    padding: 28px;
+    font-size: 14px;
+    line-height: 1.85;
+    color: var(--text);
+    white-space: pre-wrap;
+    min-height: 220px;
+  }
+
+  .preview-body .placeholder {
+    color: #CCBBAA;
+    font-style: italic;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-copy {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: background .2s, transform .1s;
+  }
+
+  .btn-copy:hover { background: var(--accent-light); }
+  .btn-copy:active { transform: scale(0.98); }
+
+  .btn-copy svg { width: 16px; height: 16px; }
+
+  .feedback {
+    font-size: 13px;
+    color: var(--success);
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity .3s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .feedback.show { opacity: 1; }
+
+  .rules {
+    background: var(--tag-bg);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 32px;
+  }
+
+  .rules-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tag-text);
+    margin-bottom: 12px;
+  }
+
+  .rules ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rules li {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 300;
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .rules li::before {
+    content: '→';
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 520px) {
+    .fields { grid-template-columns: 1fr; }
+    .field.full { grid-column: 1; }
+    h1 { font-size: 28px; }
+    .card { padding: 20px; }
+    .preview-body { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <p class="handle">@boracomclei</p>
+    <h1>Gerador de<br>mensagens</h1>
+    <div class="divider"></div>
+    <p class="subtitle">Preencha os campos, escolha o tipo de abordagem e copie a mensagem pronta para o Instagram.</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTipo('hospedagem', this)">Hospedagem</button>
+    <button class="tab" onclick="setTipo('permuta', this)">Permuta de diária</button>
+    <button class="tab" onclick="setTipo('restaurante', this)">Restaurante</button>
+  </div>
+
+  <div class="card">
+    <p class="card-label">Preencha os dados</p>
+    <div class="fields">
+      <div class="field">
+        <label>Nome do local</label>
+        <input type="text" id="nome" placeholder="Pousada Encantare" oninput="gerar()">
+      </div>
+      <div class="field">
+        <label>Cidade</label>
+        <input type="text" id="cidade" placeholder="Aracaju" oninput="gerar()">
+      </div>
+      <div class="field">
+        <label>Data de início</label>
+        <input type="text" id="dataInicio" placeholder="10 de junho" oninput="gerar()">
+      </div>
+      <div class="field">
+        <label>Data de fim</label>
+        <input type="text" id="dataFim" placeholder="14 de junho" oninput="gerar()">
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-card">
+    <div class="preview-header">
+      <span class="preview-header-text">Mensagem gerada</span>
+      <div class="preview-dot"></div>
+    </div>
+    <div class="preview-body" id="preview"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-copy" onclick="copiar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copiar mensagem
+    </button>
+    <span class="feedback" id="feedback">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Copiado!
+    </span>
+  </div>
+
+  <div class="rules">
+    <p class="rules-title">Regras antes de enviar</p>
+    <ul>
+      <li>Pesquise o nome do responsável — "Olá, [nome]" converte mais que "Olá, equipe"</li>
+      <li>Mande sempre pelo Instagram, não por e-mail</li>
+      <li>Não mande follow-up antes de 48h sem resposta</li>
+      <li>Foque em pousadas e restaurantes independentes — nunca redes ou hotéis</li>
+      <li>Aborde no mínimo 5 lugares por viagem — a taxa de resposta é baixa, sempre</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+let tipo = 'hospedagem';
+
+const modelos = {
+  hospedagem: (nome, cidade, ini, fim) =>
+`Olá, ${nome}! 👋
+
+Meu nome é Clei, sou criador de conteúdo de viagens pelo Instagram (@boracomclei) e estarei em ${cidade} de ${ini} a ${fim} produzindo um roteiro completo da cidade.
+
+Gostaria de incluir a ${nome} no meu conteúdo. A proposta é simples:
+
+→ Visito o espaço durante minha estadia na cidade
+→ Dedico uma cena exclusiva ao ambiente e aos diferenciais da pousada dentro do meu Reel sobre ${cidade}
+→ Menção ao perfil de vocês nos stories e no Reel
+
+Peço apenas a abertura para uma visita e filmagem do espaço durante o período em que estarei na cidade.
+
+Se tiver interesse, posso enviar mais detalhes do roteiro que irei produzir e como seria a entrega.
+
+Aguardo retorno! 🙏`,
+
+  permuta: (nome, cidade, ini, fim) =>
+`Olá, ${nome}! 👋
+
+Meu nome é Clei, sou criador de conteúdo de viagens pelo Instagram (@boracomclei). Estarei em ${cidade} de ${ini} a ${fim} produzindo um roteiro completo da cidade.
+
+Gostaria de propor uma parceria de conteúdo:
+
+→ 1 Reel completo da experiência — chegada, quarto, café da manhã, estrutura
+→ 5 stories com localização, menção e link
+→ Entrega até 3 dias após o check-out
+
+Em troca, gostaria de avaliar a possibilidade de 1 diária para que eu possa mostrar a experiência completa. Conteúdo de hospedagem vivida converte muito mais do que uma visita rápida.
+
+Posso enviar exemplos do formato que produzo antes de vocês decidirem.
+
+Obrigado! 🙏`,
+
+  restaurante: (nome, cidade, ini, fim) =>
+`Olá, ${nome}! 👋
+
+Meu nome é Clei, sou criador de conteúdo de viagens e gastronomia pelo Instagram (@boracomclei). Estarei em ${cidade} de ${ini} a ${fim} produzindo um roteiro gastronômico da cidade.
+
+Gostaria de incluir o ${nome} no meu conteúdo:
+
+→ Visito o espaço como cliente durante minha estadia
+→ Dedico uma cena exclusiva ao prato e ao ambiente dentro do meu Reel sobre ${cidade}
+→ Menção ao perfil de vocês nos stories
+
+Peço apenas a abertura para filmagem discreta durante o atendimento normal — sem atrapalhar o fluxo do restaurante.
+
+Se tiver interesse, posso enviar mais detalhes de como funciona o conteúdo.
+
+Aguardo retorno! 🙏`
+};
+
+function val(id, placeholder) {
+  const v = document.getElementById(id).value.trim();
+  return v || placeholder;
+}
+
+function gerar() {
+  const nome = val('nome', 'Pousada Encantare');
+  const cidade = val('cidade', 'Aracaju');
+  const ini = val('dataInicio', '10 de junho');
+  const fim = val('dataFim', '14 de junho');
+  document.getElementById('preview').textContent = modelos[tipo](nome, cidade, ini, fim);
+}
+
+function setTipo(t, btn) {
+  tipo = t;
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  gerar();
+}
+
+function copiar() {
+  const texto = document.getElementById('preview').textContent;
+  navigator.clipboard.writeText(texto).then(() => {
+    const fb = document.getElementById('feedback');
+    fb.classList.add('show');
+    setTimeout(() => fb.classList.remove('show'), 2500);
+  });
+}
+
+gerar();
+</script>
+</body>
+</html>
